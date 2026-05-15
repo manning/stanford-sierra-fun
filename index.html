@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stanford Sierra Camp — Outdoor Adventures</title>
+  <style>
+    :root {
+      --cardinal: #8C1515;
+      --cardinal-dark: #651010;
+      --cardinal-light: #B83A3A;
+      --gold: #B3995D;
+      --sky: #4A90D9;
+      --forest: #3A7D44;
+      --sand: #F5F0E8;
+      --text: #2C2C2C;
+      --muted: #6B6B6B;
+      --card-bg: #FFFFFF;
+      --border: #E0D8CC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--sand);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, var(--cardinal-dark) 0%, var(--cardinal) 40%, #5A3A1A 100%);
+      color: white;
+      padding: 3.5rem 1.5rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='white' opacity='0.08'/%3E%3C/svg%3E");
+    }
+    .hero-inner { position: relative; max-width: 700px; margin: 0 auto; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 0.25rem 1rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: normal;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p {
+      font-size: 1.1rem;
+      opacity: 0.88;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 1.8rem; font-weight: bold; color: var(--gold); }
+    .stat-label { font-size: 0.78rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ── SEARCH ── */
+    .search-bar {
+      background: var(--cardinal-dark);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      outline: none;
+      transition: background 0.2s;
+    }
+    #search::placeholder { color: rgba(255,255,255,0.5); }
+    #search:focus { background: rgba(255,255,255,0.2); }
+    .filters {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .filter-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .filter-btn:hover { background: rgba(255,255,255,0.12); }
+    .filter-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #2C1A00;
+      font-weight: bold;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ── ACTIVITY GRID ── */
+    .section { padding: 2.5rem 0; }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: normal;
+      color: var(--cardinal);
+      margin-bottom: 0.25rem;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    #results-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .card.hidden { display: none; }
+
+    .card-img {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+    .card-img .emoji-bg {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    .card-body { padding: 1rem 1.1rem 1.1rem; flex: 1; display: flex; flex-direction: column; }
+    .card-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tag-water    { background: #D6EEFF; color: #1A5A8C; }
+    .tag-land     { background: #D8F0DC; color: #1A5A2A; }
+    .tag-night    { background: #E0D8F0; color: #3A1A70; }
+    .tag-family   { background: #FFF0D8; color: #7A4A00; }
+    .tag-adventure{ background: #FFE0D8; color: #7A2A1A; }
+    .tag-social   { background: #F0D8E8; color: #6A1A4A; }
+    .tag-wellness { background: #D8EEF0; color: #1A5A5A; }
+
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.5; flex: 1; }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .card-meta span { display: flex; align-items: center; gap: 0.25rem; }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+    .no-results .big { font-size: 3rem; margin-bottom: 0.5rem; }
+
+    /* ── GALLERY ── */
+    .gallery-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 220px 220px;
+      gap: 0.75rem;
+    }
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    }
+
+    .gallery-item {
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      background: #C8D8C0;
+      cursor: pointer;
+    }
+    .gallery-item:first-child { grid-row: 1 / 3; }
+
+    .gallery-placeholder {
+      width: 100%;
+      height: 100%;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-size: 2.5rem;
+    }
+    .gallery-placeholder.lake   { background: linear-gradient(160deg, #7ABFDF 0%, #3A8AAA 100%); }
+    .gallery-placeholder.pine   { background: linear-gradient(160deg, #5A9A6A 0%, #2A5A3A 100%); }
+    .gallery-placeholder.sunset { background: linear-gradient(160deg, #E87040 0%, #B33A1A 100%); }
+    .gallery-placeholder.stars  { background: linear-gradient(160deg, #1A1A4A 0%, #0A0A2A 100%); }
+    .gallery-placeholder.meadow { background: linear-gradient(160deg, #A0C870 0%, #608A40 100%); }
+
+    .gallery-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0.6rem 0.8rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.55));
+      color: white;
+      font-size: 0.82rem;
+    }
+
+    /* ── VIDEO ── */
+    .video-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+    .video-wrap {
+      background: #0A0A1A;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 2rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .video-wrap:hover { background: #0F0F2A; }
+    .play-btn {
+      width: 72px;
+      height: 72px;
+      background: var(--cardinal);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .play-btn:hover { background: var(--cardinal-light); transform: scale(1.08); }
+    .play-btn svg { margin-left: 5px; }
+    .video-stars {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* ── TIPS ── */
+    .tips-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .tip-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .tip-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .tip-card h4 { font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .tip-card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* ── SCHEDULE ── */
+    .schedule-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+
+    .day-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .day-tab {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .day-tab:hover { border-color: var(--cardinal); color: var(--cardinal); }
+    .day-tab.active {
+      background: var(--cardinal);
+      border-color: var(--cardinal);
+      color: white;
+      font-weight: bold;
+    }
+    .day-tab .tab-date { display: block; font-size: 0.72rem; opacity: 0.75; margin-bottom: 0.1rem; }
+    .day-tab.active .tab-date { opacity: 0.85; }
+
+    .day-panel { display: none; }
+    .day-panel.active { display: block; }
+
+    .day-theme {
+      display: inline-block;
+      background: var(--cardinal);
+      color: white;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .sched-table thead tr { background: #F0E8DE; }
+    .sched-table th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: bold;
+      border-bottom: 1px solid var(--border);
+    }
+    .sched-table td {
+      padding: 0.6rem 1rem;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+    .sched-table tr:last-child td { border-bottom: none; }
+    .sched-table tr.meal td { background: #FBF8F2; color: var(--muted); font-style: italic; }
+    .sched-table tr.break-row td { background: #FAF8F5; color: var(--muted); font-size: 0.82rem; }
+    .sched-table tr.highlight td { background: #FFF5F5; }
+    .sched-table tr:hover:not(.meal):not(.break-row) td { background: #F7F2EB; }
+
+    .sched-time { white-space: nowrap; color: var(--muted); font-size: 0.82rem; min-width: 110px; }
+    .sched-topic { font-weight: bold; color: var(--text); }
+    .sched-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; font-weight: normal; }
+    .sched-speaker { color: var(--cardinal); font-size: 0.82rem; }
+    .sched-location { font-size: 0.78rem; color: var(--muted); }
+    .sched-location strong { color: var(--text); }
+
+    @media (max-width: 560px) {
+      .sched-table th:nth-child(3),
+      .sched-table td:nth-child(3) { display: none; }
+      .sched-table th:nth-child(4),
+      .sched-table td:nth-child(4) { display: none; }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--cardinal-dark);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.82rem;
+      margin-top: 2rem;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-header {
+      padding: 1.5rem 1.5rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .modal-title { font-size: 1.3rem; }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+      line-height: 1;
+      padding: 0 0 0 1rem;
+    }
+    .modal-body { padding: 1rem 1.5rem 1.5rem; font-size: 0.92rem; line-height: 1.65; color: var(--muted); }
+    .modal-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .modal-meta {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .modal-meta-item { display: flex; flex-direction: column; }
+    .modal-meta-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .modal-meta-value { font-weight: bold; color: var(--text); margin-top: 0.1rem; }
+
+    .alltrails-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background: #4CAF50;
+      color: white;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      text-decoration: none;
+      font-family: sans-serif;
+      transition: background 0.15s;
+    }
+    .alltrails-btn:hover { background: #388E3C; }
+    .alltrails-btn svg { flex-shrink: 0; }
+
+    .card-alltrails {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.72rem;
+      color: #4CAF50;
+      font-weight: bold;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 2.5rem 1rem 3rem; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Stanford Sierra Camp · Lake Tahoe Region</div>
+    <h1>Adventure Awaits in the <span>High Sierra</span></h1>
+    <p>Explore the stunning outdoors around Stanford's beloved mountain camp — from alpine lakes to star-filled skies.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">6,000<span style="font-size:1rem">ft</span></div><div class="stat-label">Elevation</div></div>
+      <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Activities</div></div>
+      <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Years of Camp</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Memories Made</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ── SEARCH ── -->
+<div class="search-bar">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="search" type="search" placeholder="Search activities…" aria-label="Search activities" />
+  </div>
+  <div class="filters" role="group" aria-label="Filter by category">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="water">💧 Water</button>
+    <button class="filter-btn" data-filter="land">🌲 Land</button>
+    <button class="filter-btn" data-filter="night">🌙 Night</button>
+    <button class="filter-btn" data-filter="family">👨‍👩‍👧 Family</button>
+    <button class="filter-btn" data-filter="adventure">⚡ Adventure</button>
+  </div>
+</div>
+
+<!-- ── ACTIVITIES ── -->
+<div class="container">
+  <section class="section">
+    <h2 class="section-title">Outdoor Activities</h2>
+    <p class="section-sub">Click any card to learn more. Use the search or filters above to find your perfect adventure.</p>
+    <p id="results-count"></p>
+    <div class="grid" id="activity-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- ── SCHEDULE ── -->
+  <section class="schedule-section">
+    <h2 class="section-title">Program Schedule</h2>
+    <p class="section-sub">Advanced AI Leadership Executive Education Program · May 17–20, 2026</p>
+
+    <div class="day-tabs" role="tablist">
+      <button class="day-tab active" role="tab" aria-selected="true"  data-day="0"><span class="tab-date">Sun May 17</span>Arrival &amp; Kickoff</button>
+      <button class="day-tab"        role="tab" aria-selected="false" data-day="1"><span class="tab-date">Mon May 18</span>Human-Centered AI</button>
+      <button class="day-tab"        role="tab" aria-selected="false" data-day="2"><span class="tab-date">Tue May 19</span>AI Application</button>
+      <button class="day-tab"        role="tab" aria-selected="false" data-day="3"><span class="tab-date">Wed May 20</span>Closing Day</button>
+    </div>
+
+    <!-- Day 1 -->
+    <div class="day-panel active" id="day-0">
+      <span class="day-theme">Staging the Course &amp; Setting Expectations</span>
+      <table class="sched-table">
+        <thead><tr><th>Time</th><th>Topic</th><th>Speaker</th><th>Location &amp; Notes</th></tr></thead>
+        <tbody>
+          <tr class="break-row"><td class="sched-time">12:00pm</td><td colspan="3">HAI Staff Set-Up — tour campsite &amp; check-in table</td></tr>
+          <tr><td class="sched-time">3:00pm</td><td><span class="sched-topic">Check-in</span></td><td></td><td class="sched-location"><strong>Stanford Room</strong><br/>Drinks &amp; snacks provided</td></tr>
+          <tr><td class="sched-time">3:00–5:00pm</td><td><span class="sched-topic">Free Time</span></td><td></td><td class="sched-location">Shopping Center &amp; Boat Deck</td></tr>
+          <tr><td class="sched-time">5:00–6:00pm</td><td><span class="sched-topic">Social Hour</span></td><td class="sched-speaker">All staff</td><td class="sched-location"><strong>Old Lodge Deck</strong><br/>Meet &amp; greet before dinner</td></tr>
+          <tr class="meal"><td class="sched-time">6:00–7:30pm</td><td colspan="3">Dinner — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">7:30–8:00pm</td><td><span class="sched-topic">AI through Dance</span></td><td class="sched-speaker">Lisa Einstein</td><td></td></tr>
+          <tr class="highlight"><td class="sched-time">8:00–8:15pm</td><td><span class="sched-topic">Introduction &amp; Project</span></td><td class="sched-speaker">Mykel Kochenderfer &amp; Vanessa Parli</td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+          <tr class="highlight"><td class="sched-time">8:15–9:30pm</td><td><span class="sched-topic">Ice Breaker / Activity</span><div class="sched-note">Overview of organization &amp; current challenges · Activity &amp; Feedback</div></td><td class="sched-speaker">Peter Norvig<br/><span style="color:var(--muted)">Intro: Mykel</span></td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-panel" id="day-1">
+      <span class="day-theme">Human-Centered AI</span>
+      <table class="sched-table">
+        <thead><tr><th>Time</th><th>Topic</th><th>Speaker</th><th>Location &amp; Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="sched-time">7:30–8:15am</td><td><span class="sched-topic">Yoga</span></td><td class="sched-speaker">Vanessa</td><td></td></tr>
+          <tr class="meal"><td class="sched-time">8:00–9:00am</td><td colspan="3">Breakfast — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">9:00–10:15am</td><td><span class="sched-topic">Introduction to Human-Centered AI</span></td><td class="sched-speaker">James Landay<br/><span style="color:var(--muted)">Intro: Vanessa</span></td><td class="sched-location"><strong>Cathedral Room</strong><br/>Theater seating</td></tr>
+          <tr class="break-row"><td class="sched-time">10:15–10:30am</td><td colspan="3">Break</td></tr>
+          <tr class="highlight"><td class="sched-time">10:30–11:45am</td><td><span class="sched-topic">AI Ethics</span></td><td class="sched-speaker">Angele Christin<br/><span style="color:var(--muted)">Intro: Vanessa</span></td><td class="sched-location"><strong>Cathedral Room</strong><br/>Theater seating</td></tr>
+          <tr class="meal"><td class="sched-time">11:45am–1:00pm</td><td colspan="3">Lunch — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">1:00–2:15pm</td><td><span class="sched-topic">Responsible AI, Governance, Safety &amp; Security of AI Systems</span></td><td class="sched-speaker">Anka Reuel, Lisa Einstein, Max Lamparth &amp; Chuen Hong Lew<br/><span style="color:var(--muted)">Moderator: Mykel</span></td><td></td></tr>
+          <tr class="break-row"><td class="sched-time">2:15–2:30pm</td><td colspan="3">Break — Dining Room</td></tr>
+          <tr><td class="sched-time">2:30–3:15pm</td><td><span class="sched-topic">Working Session</span></td><td></td><td></td></tr>
+          <tr class="highlight"><td class="sched-time">3:15–4:00pm</td><td><span class="sched-topic">What Do We Really Want From AI?</span></td><td class="sched-speaker">Ge Wang<br/><span style="color:var(--muted)">Intro: Vanessa</span></td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+          <tr class="break-row"><td class="sched-time">4:00–4:10pm</td><td colspan="3">Break — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">4:10–5:10pm</td><td><span class="sched-topic">Tech Inflections</span></td><td class="sched-speaker">Chris Manning<br/><span style="color:var(--muted)">Intro: Mykel</span></td><td></td></tr>
+          <tr><td class="sched-time">5:10–6:00pm</td><td><span class="sched-topic">Speaker Office Hours</span></td><td class="sched-speaker" style="font-size:0.78rem">Peter Norvig, James Landay, Angele Christin, Ge Wang, Anka Reuel, Lisa Einstein, Max Lamparth &amp; Chuen Hong Lew</td><td></td></tr>
+          <tr><td class="sched-time">5:30–6:30pm</td><td><span class="sched-topic">Free Time</span></td><td></td><td class="sched-location">Shopping Center &amp; Boat Deck</td></tr>
+          <tr class="meal"><td class="sched-time">6:30–7:30pm</td><td colspan="3">Dinner — Dining Room</td></tr>
+          <tr><td class="sched-time">7:30–9:30pm</td><td><span class="sched-topic">Bonfire</span><div class="sched-note">Mountain talks · Jam session!</div></td><td class="sched-speaker">Brooklynn</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-panel" id="day-2">
+      <span class="day-theme">AI Application &amp; Leadership Strategy</span>
+      <table class="sched-table">
+        <thead><tr><th>Time</th><th>Topic</th><th>Speaker</th><th>Location &amp; Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="sched-time">7:30–10:00am</td><td><span class="sched-topic">Guided Hike, Yoga &amp; Free Time</span></td><td></td><td></td></tr>
+          <tr class="meal"><td class="sched-time">8:00–9:30am</td><td colspan="3">Breakfast — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">10:00–11:15am</td><td><span class="sched-topic">Panel: AI Innovation</span></td><td class="sched-speaker">Chris Manning, Chris Piech &amp; Ray Eitel-Porter<br/><span style="color:var(--muted)">Moderator: Vanessa Parli</span></td><td></td></tr>
+          <tr class="highlight"><td class="sched-time">11:15am–12:00pm</td><td><span class="sched-topic">Vibecoding</span></td><td class="sched-speaker">Chris Piech<br/><span style="color:var(--muted)">Intro: Mykel</span></td><td></td></tr>
+          <tr class="meal"><td class="sched-time">12:00–1:00pm</td><td colspan="3">Lunch — Dining Room</td></tr>
+          <tr><td class="sched-time">1:00–2:00pm</td><td><span class="sched-topic">Speaker Office Hours</span></td><td class="sched-speaker">Chris Manning, Ray Eitel-Porter, Chris Piech &amp; Russ Altman</td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+          <tr class="break-row"><td class="sched-time">2:00–2:15pm</td><td colspan="3">Break — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">2:15–3:30pm</td><td><span class="sched-topic">Advanced AI for Leaders Q&amp;A</span></td><td class="sched-speaker">Mykel Kochenderfer &amp; Vanessa Parli<br/><span style="color:var(--muted)">Moderator: Russ</span></td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+          <tr class="break-row"><td class="sched-time">3:30–3:45pm</td><td colspan="3">Break — Dining Room</td></tr>
+          <tr><td class="sched-time">3:45–4:45pm</td><td><span class="sched-topic">Group Work Session</span></td><td></td><td></td></tr>
+          <tr class="highlight"><td class="sched-time">4:45–6:00pm</td><td><span class="sched-topic">Opportunities for Foundation Models in Biomedicine</span></td><td class="sched-speaker">Russ Altman<br/><span style="color:var(--muted)">Intro: Mykel</span></td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+          <tr class="meal"><td class="sched-time">6:00–7:15pm</td><td colspan="3">Dinner — Dining Room</td></tr>
+          <tr><td class="sched-time">7:15–9:00pm</td><td><span class="sched-topic">Bonfire or Boat Ride</span></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-panel" id="day-3">
+      <span class="day-theme">Activating Your Leadership Network</span>
+      <table class="sched-table">
+        <thead><tr><th>Time</th><th>Topic</th><th>Speaker</th><th>Location &amp; Notes</th></tr></thead>
+        <tbody>
+          <tr class="meal"><td class="sched-time">7:30–8:30am</td><td colspan="3">Breakfast — Dining Room</td></tr>
+          <tr class="highlight"><td class="sched-time">8:30–10:30am</td><td><span class="sched-topic">Final Presentations</span></td><td class="sched-speaker">Judges: Faculty &amp; Industry Speakers</td><td class="sched-location"><strong>Cathedral Room</strong></td></tr>
+          <tr><td class="sched-time">10:30–11:00am</td><td><span class="sched-topic">Program Closing</span></td><td></td><td></td></tr>
+          <tr><td class="sched-time">11:00am–12:00pm</td><td><span class="sched-topic">Check Out</span></td><td></td><td class="sched-location">Office</td></tr>
+          <tr class="meal"><td class="sched-time">12:00–1:00pm</td><td colspan="3">Lunch — Dining Room</td></tr>
+          <tr><td class="sched-time">1:00pm</td><td><span class="sched-topic">Depart</span></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── GALLERY ── -->
+  <section class="gallery-section">
+    <h2 class="section-title">Camp in Photos</h2>
+    <p class="section-sub">A glimpse of Fallen Leaf Lake and the surrounding Sierra Nevada wilderness.</p>
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <div class="gallery-placeholder lake">🏔️</div>
+        <div class="gallery-label">Fallen Leaf Lake at dawn</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder pine">🌲</div>
+        <div class="gallery-label">Old-growth ponderosa pines</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder sunset">🌅</div>
+        <div class="gallery-label">Sierra sunset from the ridge</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder meadow">🌿</div>
+        <div class="gallery-label">Wildflower meadow in July</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder stars">✨</div>
+        <div class="gallery-label">Milky Way over camp</div>
+      </div>
+    </div>
+    <p style="margin-top:0.75rem; font-size:0.8rem; color:var(--muted);">
+      📷 Replace the colored placeholders above with real camp photos by adding <code>&lt;img&gt;</code> tags inside each <code>.gallery-placeholder</code> div.
+    </p>
+  </section>
+
+  <!-- ── VIDEO ── -->
+  <section class="video-section">
+    <h2 class="section-title">Watch Camp in Motion</h2>
+    <p class="section-sub">Get a feel for the magic of Stanford Sierra Camp.</p>
+    <div class="video-wrap" id="video-placeholder" onclick="loadVideo()" title="Play camp video">
+      <div class="video-stars" id="starfield"></div>
+      <div class="play-btn">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+      </div>
+      <div>
+        <strong style="color:white; font-size:1.05rem;">Stanford Sierra Camp — Summer 2024</strong><br/>
+        <span style="font-size:0.85rem;">Click to play &nbsp;·&nbsp; Replace <code>VIDEO_ID</code> in the JS below with a real YouTube ID</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIPS ── -->
+  <section class="tips-section">
+    <h2 class="section-title">Visitor Tips</h2>
+    <p class="section-sub">Make the most of your Sierra adventure.</p>
+    <div class="tips-grid">
+      <div class="tip-card"><div class="tip-icon">🧴</div><div><h4>Sunscreen Always</h4><p>High altitude means stronger UV. Apply SPF 30+ even on cloudy days.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">💧</div><div><h4>Stay Hydrated</h4><p>At 6,000 ft you dehydrate faster. Drink water well before feeling thirsty.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">🌡️</div><div><h4>Layer Up</h4><p>Mornings and evenings are cool. Bring a fleece even in summer.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">🐻</div><div><h4>Bear Aware</h4><p>Store all food in provided bear boxes. Never leave food in tents or cars.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">🌲</div><div><h4>Leave No Trace</h4><p>Pack out everything you pack in. Stay on marked trails.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">📵</div><div><h4>Limited Cell Service</h4><p>Download offline maps before you arrive. Enjoy the digital detox!</p></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>Stanford Sierra Camp · Fallen Leaf Lake, CA &nbsp;|&nbsp; <a href="https://sierracamp.stanford.edu" target="_blank" rel="noopener">sierracamp.stanford.edu</a></p>
+  <p style="margin-top:0.4rem; opacity:0.6;">Site built with plain HTML, CSS &amp; JavaScript — no frameworks required.</p>
+</footer>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const activities = [
+  {
+    id: 1,
+    name: "Swimming in Fallen Leaf Lake",
+    emoji: "🏊",
+    bg: "#3A8AAA",
+    tags: ["water", "family"],
+    tagLabels: [["water","Water"], ["family","Family"]],
+    desc: "Dive into the crystal-clear, glacier-fed waters of Fallen Leaf Lake. The dock and sandy beach make it perfect for all ages — from toddlers paddling in the shallows to strong swimmers exploring the cove.",
+    details: "The lake reaches depths of over 400 ft. Water temperature is refreshing (60–70°F in summer). Lifeguards on duty during posted hours.",
+    duration: "Any time",
+    difficulty: "Easy",
+    season: "Jun – Sep",
+  },
+  {
+    id: 2,
+    name: "Kayaking & Canoeing",
+    emoji: "🛶",
+    bg: "#5A9A6A",
+    tags: ["water", "adventure"],
+    tagLabels: [["water","Water"], ["adventure","Adventure"]],
+    desc: "Paddle across the glassy lake in the early morning when the water is mirror-calm and the surrounding peaks are reflected perfectly. Kayaks, canoes, and stand-up paddleboards are available at the boathouse.",
+    details: "Instruction available for beginners. Life jackets required. Explore the far shore or paddle to Cathedral Creek inlet.",
+    duration: "1–3 hours",
+    difficulty: "Easy–Moderate",
+    season: "Jun – Sep",
+  },
+  {
+    id: 3,
+    name: "Hiking to Angora Lakes",
+    emoji: "⛰️",
+    bg: "#7A5A2A",
+    tags: ["land", "adventure", "family"],
+    tagLabels: [["land","Land"], ["adventure","Adventure"], ["family","Family"]],
+    desc: "A classic Sierra day hike leads to the stunning Angora Lakes, perched in a granite cirque above Fallen Leaf. The upper lake has a small resort serving legendary lemonade since 1917 — don't skip it.",
+    details: "Trailhead is ~2 miles from camp via Angora Ridge Road. The trail from the parking lot to Upper Angora Lake is just 1 mile round trip with 200 ft gain — making it very accessible. Granite slabs line the shore and are perfect for sunbathing and picnicking. Swimming allowed in both lakes.",
+    duration: "2–4 hours (including drive)",
+    difficulty: "Easy",
+    season: "Jul – Oct",
+    trailUrl: "https://www.alltrails.com/trail/us/california/angora-lakes-trail",
+    distance: "1 mile (from trailhead)",
+    elevGain: "200 ft",
+  },
+  {
+    id: 4,
+    name: "Stargazing Night Hike",
+    emoji: "🌟",
+    bg: "#1A1A4A",
+    tags: ["night", "adventure"],
+    tagLabels: [["night","Night"], ["adventure","Adventure"]],
+    desc: "At 6,000 ft with minimal light pollution, the Sierra sky is absolutely breathtaking. Join a guided night hike to an open meadow and identify constellations, spot the Milky Way core, and watch for satellites.",
+    details: "Best on new-moon weekends. Bring a red-light headlamp. Dress warmly — temps drop to 40°F at night.",
+    duration: "2 hours",
+    difficulty: "Easy",
+    season: "Jun – Sep",
+  },
+  {
+    id: 5,
+    name: "Campfire & S'mores",
+    emoji: "🔥",
+    bg: "#8C3A1A",
+    tags: ["family", "social"],
+    tagLabels: [["family","Family"], ["social","Social"]],
+    desc: "Gather around the stone fire ring for the quintessential camp experience. Share stories, sing songs, roast marshmallows, and watch sparks drift up into the pine canopy under a canopy of stars.",
+    details: "Fires in designated rings only. Check fire restrictions before lighting (CalFire website). Firewood available at camp.",
+    duration: "Evening",
+    difficulty: "Easy",
+    season: "Year-round (weather permitting)",
+  },
+  {
+    id: 6,
+    name: "Sailing on the Lake",
+    emoji: "⛵",
+    bg: "#2A6A9A",
+    tags: ["water", "adventure"],
+    tagLabels: [["water","Water"], ["adventure","Adventure"]],
+    desc: "Learn to sail or skipper your own vessel across Fallen Leaf Lake. Afternoon breezes create ideal conditions for sailing while the surrounding peaks provide a dramatic backdrop.",
+    details: "Beginner lessons offered. Sunfish sailboats available. Life jackets mandatory. Best winds 1–5 pm.",
+    duration: "2–4 hours",
+    difficulty: "Moderate",
+    season: "Jun – Sep",
+  },
+  {
+    id: 7,
+    name: "Wildflower Meadow Walk",
+    emoji: "🌸",
+    bg: "#7A9A4A",
+    tags: ["land", "family", "wellness"],
+    tagLabels: [["land","Land"], ["family","Family"], ["wellness","Wellness"]],
+    desc: "In June and July the meadows surrounding camp burst into color — lupine, paintbrush, yarrow, and shooting stars. A slow, contemplative walk through the wildflowers is a perfect way to start a summer morning.",
+    details: "Peak bloom: mid-June to mid-July. Stay on edges of meadow to protect fragile vegetation.",
+    duration: "45 min",
+    difficulty: "Easy",
+    season: "Jun – Jul",
+  },
+  {
+    id: 8,
+    name: "Fishing in Fallen Leaf Lake",
+    emoji: "🎣",
+    bg: "#3A6A7A",
+    tags: ["water", "family"],
+    tagLabels: [["water","Water"], ["family","Family"]],
+    desc: "The lake is home to rainbow trout, brown trout, and Mackinaw (lake trout). Fish from the dock, the shore, or a rowboat. Early morning and evening are prime times.",
+    details: "California fishing license required for ages 16+. Catch-and-release encouraged. Equipment rentable at boathouse.",
+    duration: "1–4 hours",
+    difficulty: "Easy",
+    season: "May – Oct",
+  },
+  {
+    id: 9,
+    name: "Summit Hike: Mt. Tallac",
+    emoji: "🏔️",
+    bg: "#5A3A1A",
+    tags: ["land", "adventure"],
+    tagLabels: [["land","Land"], ["adventure","Adventure"]],
+    desc: "The crown jewel of local hikes, Mt. Tallac (9,735 ft) offers a sweeping panorama of Lake Tahoe, Fallen Leaf Lake, and the entire Desolation Wilderness. The distinctive cross of snow on its face is visible all the way from South Lake Tahoe.",
+    details: "9.5 miles out and back with 3,200 ft elevation gain — this is a serious mountain day. Start no later than 7am to summit before afternoon thunderstorms. Bring warm layers (summit is often 20°F colder than camp), 3+ liters of water, sun protection, and plenty of food. Trail begins at the Mt. Tallac Trailhead off Hwy 89, ~4 miles from camp.",
+    duration: "6–8 hours",
+    difficulty: "Strenuous",
+    season: "Jul – Oct",
+    trailUrl: "https://www.alltrails.com/trail/us/california/mt-tallac-trail",
+    distance: "9.5 miles",
+    elevGain: "3,200 ft",
+  },
+  {
+    id: 10,
+    name: "Morning Yoga on the Deck",
+    emoji: "🧘",
+    bg: "#4A7A6A",
+    tags: ["wellness", "family"],
+    tagLabels: [["wellness","Wellness"], ["family","Family"]],
+    desc: "Greet the day with a gentle yoga session on the lodge deck overlooking the lake. The sound of the water and the crisp mountain air make for an unforgettable practice.",
+    details: "Offered most mornings, weather permitting. All levels welcome. Bring your own mat or borrow one from camp.",
+    duration: "45–60 min",
+    difficulty: "Easy",
+    season: "Jun – Sep",
+  },
+  {
+    id: 11,
+    name: "Bocce Ball & Lawn Games",
+    emoji: "🎯",
+    bg: "#7A6A3A",
+    tags: ["family", "social"],
+    tagLabels: [["family","Family"], ["social","Social"]],
+    desc: "The grassy meadow area hosts bocce ball, horseshoes, croquet, and frisbee. A great way to unwind between bigger adventures and get friendly inter-cabin competitions going.",
+    details: "Equipment available at the main lodge. Games best in the afternoon shade.",
+    duration: "30 min – 2 hours",
+    difficulty: "Easy",
+    season: "Jun – Sep",
+  },
+  {
+    id: 12,
+    name: "Night Owl Astronomy Talk",
+    emoji: "🔭",
+    bg: "#0A0A2A",
+    tags: ["night", "family", "social"],
+    tagLabels: [["night","Night"], ["family","Family"], ["social","Social"]],
+    desc: "Staff astronomers set up telescopes for a guided look at Saturn's rings, the Andromeda Galaxy, and star clusters. Learn the mythology behind the constellations while the Milky Way arches overhead.",
+    details: "Held at the amphitheater or lakeside clearing. Hot cocoa provided. Reservations recommended for large groups.",
+    duration: "1.5 hours",
+    difficulty: "Easy",
+    season: "Jul – Aug",
+  },
+  {
+    id: 13,
+    name: "Fallen Leaf Lake Loop",
+    emoji: "🔄",
+    bg: "#2A7A8A",
+    tags: ["land", "family"],
+    tagLabels: [["land","Land"], ["family","Family"]],
+    desc: "A gentle circumnavigation of Fallen Leaf Lake — perfect for those who want stunning scenery without punishing elevation gain. The trail winds through pine forest, crosses meadows, and delivers constant lake views the whole way around.",
+    details: "Approximately 5.6 miles with minimal elevation change (~200 ft). A mix of forest trail and paved road. Best done in the early morning when the lake surface is glassy and the light on the peaks is golden. Can be shortened at any point by turning back.",
+    duration: "2–3 hours",
+    difficulty: "Easy",
+    season: "May – Nov",
+    trailUrl: "https://www.alltrails.com/trail/us/california/fallen-leaf-lake-and-camp-loop",
+    distance: "5.6 miles",
+    elevGain: "~200 ft",
+  },
+  {
+    id: 14,
+    name: "Gilmore Lake via Glen Alpine",
+    emoji: "🏞️",
+    bg: "#3A6A5A",
+    tags: ["land", "adventure"],
+    tagLabels: [["land","Land"], ["adventure","Adventure"]],
+    desc: "Setting out from the Glen Alpine Trailhead at the south end of Fallen Leaf Lake, this trail climbs through old-growth forest past cascading waterfalls and into the Desolation Wilderness, arriving at the pristine Gilmore Lake nestled below Mt. Tallac.",
+    details: "8.7 miles out and back, 1,824 ft elevation gain. A free Desolation Wilderness day-use permit is required — self-issue at the trailhead kiosk. The Glen Alpine Trailhead is a 10-minute drive from camp. Bring a bear canister if staying overnight.",
+    duration: "5–7 hours",
+    difficulty: "Hard",
+    season: "Jul – Oct",
+    trailUrl: "https://www.alltrails.com/trail/us/california/gilmore-lake",
+    distance: "8.7 miles",
+    elevGain: "1,824 ft",
+  },
+  {
+    id: 15,
+    name: "Susie Lake via Glen Alpine",
+    emoji: "🌊",
+    bg: "#4A5A8A",
+    tags: ["land", "adventure"],
+    tagLabels: [["land","Land"], ["adventure","Adventure"]],
+    desc: "Another gem from the Glen Alpine Trailhead, Susie Lake sits in a beautiful granite basin deep in the Desolation Wilderness. The trail passes peaceful Grass Lake and delivers sweeping ridge views before descending to the crystal-clear turquoise lake.",
+    details: "8.5 miles out and back, ~1,200 ft elevation gain. Free Desolation Wilderness day-use permit required (self-issue at trailhead). Water filter recommended — the lake looks pristine but always treat backcountry water. The Glen Alpine Trailhead is ~10 min drive from camp.",
+    duration: "5–6 hours",
+    difficulty: "Moderate",
+    season: "Jul – Oct",
+    trailUrl: "https://www.alltrails.com/trail/us/california/susie-lake",
+    distance: "8.5 miles",
+    elevGain: "~1,200 ft",
+  },
+];
+
+const TAG_CLASS = {
+  water: "tag-water", land: "tag-land", night: "tag-night",
+  family: "tag-family", adventure: "tag-adventure", social: "tag-social", wellness: "tag-wellness"
+};
+
+// ── RENDER CARDS ──────────────────────────────────────────────────────────
+const grid = document.getElementById('activity-grid');
+const countEl = document.getElementById('results-count');
+
+function renderCards(list) {
+  grid.innerHTML = '';
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="no-results"><div class="big">🏕️</div><p>No activities match your search.<br>Try a different keyword or filter.</p></div>';
+    countEl.textContent = '';
+    return;
+  }
+  countEl.textContent = `Showing ${list.length} of ${activities.length} activities`;
+  list.forEach(a => {
+    const tagsHtml = a.tagLabels.map(([key, label]) =>
+      `<span class="tag ${TAG_CLASS[key] || ''}">${label}</span>`
+    ).join('');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `${a.name} — click for details`);
+    const alltrailsBadge = a.trailUrl
+      ? `<div class="card-alltrails"><svg width="10" height="10" viewBox="0 0 24 24" fill="#4CAF50"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg> AllTrails · ${a.distance} · ${a.elevGain} gain</div>`
+      : '';
+    card.innerHTML = `
+      <div class="card-img" style="background:${a.bg}">
+        <span class="emoji-bg">${a.emoji}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-tags">${tagsHtml}</div>
+        <h3>${a.name}</h3>
+        <p>${a.desc.slice(0, 120)}…</p>
+        ${alltrailsBadge}
+        <div class="card-meta">
+          <span>⏱ ${a.duration}</span>
+          <span>💪 ${a.difficulty}</span>
+          <span>📅 ${a.season}</span>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(a));
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(a); } });
+    grid.appendChild(card);
+  });
+}
+
+// ── SEARCH & FILTER ───────────────────────────────────────────────────────
+let activeFilter = 'all';
+let searchQuery = '';
+
+function applyFilters() {
+  const q = searchQuery.toLowerCase();
+  return activities.filter(a => {
+    const matchFilter = activeFilter === 'all' || a.tags.includes(activeFilter);
+    const matchSearch = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.tags.some(t => t.includes(q));
+    return matchFilter && matchSearch;
+  });
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderCards(applyFilters());
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderCards(applyFilters());
+  });
+});
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+
+function openModal(a) {
+  const tagsHtml = a.tagLabels.map(([key, label]) =>
+    `<span class="tag ${TAG_CLASS[key] || ''}">${label}</span>`
+  ).join('');
+  modalTitle.textContent = `${a.emoji}  ${a.name}`;
+  const hikeStats = a.distance ? `
+      <div class="modal-meta-item"><span class="modal-meta-label">Distance</span><span class="modal-meta-value">${a.distance}</span></div>
+      <div class="modal-meta-item"><span class="modal-meta-label">Elev. Gain</span><span class="modal-meta-value">${a.elevGain}</span></div>` : '';
+  const alltrailsBtn = a.trailUrl ? `
+      <a class="alltrails-btn" href="${a.trailUrl}" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        View on AllTrails
+      </a>` : '';
+  modalBody.innerHTML = `
+    <div class="modal-tags">${tagsHtml}</div>
+    <p>${a.desc}</p>
+    <p style="margin-top:0.65rem;">${a.details}</p>
+    <div class="modal-meta">
+      <div class="modal-meta-item"><span class="modal-meta-label">Duration</span><span class="modal-meta-value">${a.duration}</span></div>
+      <div class="modal-meta-item"><span class="modal-meta-label">Difficulty</span><span class="modal-meta-value">${a.difficulty}</span></div>
+      <div class="modal-meta-item"><span class="modal-meta-label">Best Season</span><span class="modal-meta-value">${a.season}</span></div>
+      ${hikeStats}
+    </div>
+    ${alltrailsBtn}
+  `;
+  modal.classList.add('open');
+  document.getElementById('modal-close').focus();
+}
+
+function closeModal() { modal.classList.remove('open'); }
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── VIDEO ─────────────────────────────────────────────────────────────────
+// Replace 'VIDEO_ID' below with a real YouTube video ID to embed a video.
+const YOUTUBE_VIDEO_ID = 'VIDEO_ID';
+
+function loadVideo() {
+  const wrap = document.getElementById('video-placeholder');
+  if (YOUTUBE_VIDEO_ID === 'VIDEO_ID') {
+    wrap.innerHTML = '<p style="color:rgba(255,255,255,0.7); text-align:center; padding:2rem;">Set <code>YOUTUBE_VIDEO_ID</code> in the &lt;script&gt; to embed a real video.</p>';
+    return;
+  }
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1`;
+  iframe.allow = 'autoplay; encrypted-media';
+  iframe.allowFullscreen = true;
+  iframe.style.cssText = 'width:100%;height:100%;border:none;position:absolute;inset:0;';
+  wrap.style.position = 'relative';
+  wrap.innerHTML = '';
+  wrap.appendChild(iframe);
+}
+
+// ── STARFIELD (decorative) ────────────────────────────────────────────────
+(function() {
+  const sf = document.getElementById('starfield');
+  if (!sf) return;
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    const size = Math.random() * 2 + 1;
+    s.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;background:white;opacity:${Math.random()*0.6+0.1};left:${Math.random()*100}%;top:${Math.random()*100}%;`;
+    sf.appendChild(s);
+  }
+})();
+
+// ── SCHEDULE TABS ─────────────────────────────────────────────────────────
+document.querySelectorAll('.day-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.day-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected','true');
+    document.getElementById('day-' + tab.dataset.day).classList.add('active');
+  });
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+renderCards(activities);
+</script>
+</body>
+</html>
