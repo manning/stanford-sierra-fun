@@ -245,8 +245,28 @@
     }
     .card-meta span { display: flex; align-items: center; gap: 0.25rem; }
 
+    .activity-group { margin-bottom: 2rem; }
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--cardinal);
+    }
+    .group-header h3 {
+      font-size: 1.15rem;
+      font-weight: normal;
+      color: var(--cardinal);
+    }
+    .group-header .group-icon { font-size: 1.3rem; }
+    .group-header .group-count {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     .no-results {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 3rem;
       color: var(--muted);
@@ -573,13 +593,11 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     <input id="search" type="search" placeholder="Search activities…" aria-label="Search activities" />
   </div>
-  <div class="filters" role="group" aria-label="Filter by category">
+  <div class="filters" role="group" aria-label="Filter by group">
     <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="water">💧 Water</button>
-    <button class="filter-btn" data-filter="land">🌲 Land</button>
-    <button class="filter-btn" data-filter="night">🌙 Night</button>
-    <button class="filter-btn" data-filter="family">👨‍👩‍👧 Family</button>
-    <button class="filter-btn" data-filter="adventure">⚡ Adventure</button>
+    <button class="filter-btn" data-filter="lake">⛵ On the Lake</button>
+    <button class="filter-btn" data-filter="hike">🥾 Hikes</button>
+    <button class="filter-btn" data-filter="other">🌲 Other</button>
   </div>
 </div>
 
@@ -587,10 +605,10 @@
 <div class="container">
   <section class="section">
     <h2 class="section-title">Outdoor Activities</h2>
-    <p class="section-sub">Click any card to learn more. Use the search or filters above to find your perfect adventure.</p>
+    <p class="section-sub">Click any card to learn more. Use the search or filters above to explore by category.</p>
     <p id="results-count"></p>
-    <div class="grid" id="activity-grid">
-      <!-- Cards injected by JS -->
+    <div id="activity-grid">
+      <!-- Groups injected by JS -->
     </div>
   </section>
 
@@ -696,29 +714,26 @@
     <p class="section-sub">A glimpse of Fallen Leaf Lake and the surrounding Sierra Nevada wilderness.</p>
     <div class="gallery-grid">
       <div class="gallery-item">
-        <div class="gallery-placeholder lake">🏔️</div>
-        <div class="gallery-label">Fallen Leaf Lake at dawn</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/0/06/Stanford_Sierra_Camp%27s_Boat_Dock_on_Fallen_Leaf_Lake.jpg" alt="Stanford Sierra Camp boat dock on Fallen Leaf Lake" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+        <div class="gallery-label">Stanford Sierra Camp's boat dock · ForestH2 / CC BY-SA 3.0</div>
       </div>
       <div class="gallery-item">
-        <div class="gallery-placeholder pine">🌲</div>
-        <div class="gallery-label">Old-growth ponderosa pines</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/43/Fallen_Leaf_Lake%2C_Mt._Tallac.jpg" alt="Fallen Leaf Lake with Mt. Tallac" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+        <div class="gallery-label">Fallen Leaf Lake &amp; Mt. Tallac · Jonathan Cook-Fisher / CC BY 2.0</div>
       </div>
       <div class="gallery-item">
-        <div class="gallery-placeholder sunset">🌅</div>
-        <div class="gallery-label">Sierra sunset from the ridge</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Nightfall_at_Fallen_Leaf_Lake_%28California%29.jpg" alt="Nightfall at Fallen Leaf Lake" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+        <div class="gallery-label">Nightfall at Fallen Leaf Lake · Steve Jurvetson / CC BY 2.0</div>
       </div>
       <div class="gallery-item">
-        <div class="gallery-placeholder meadow">🌿</div>
-        <div class="gallery-label">Wildflower meadow in July</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Lake_Tahoe_and_Fallen_Leaf_Lake_from_Mount_Tallac_Trail.jpg" alt="Lake Tahoe and Fallen Leaf Lake from Mt. Tallac Trail" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+        <div class="gallery-label">Lake Tahoe &amp; Fallen Leaf from Mt. Tallac Trail · Pimlico27 / CC BY-SA 4.0</div>
       </div>
       <div class="gallery-item">
-        <div class="gallery-placeholder stars">✨</div>
-        <div class="gallery-label">Milky Way over camp</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Desolation_Wilderness%2C_Southwest_of_Lake_Tahoe%2C_California_%2821546300576%29.jpg" alt="Desolation Wilderness, Southwest of Lake Tahoe" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+        <div class="gallery-label">Desolation Wilderness · Ken Lund / CC BY-SA 2.0</div>
       </div>
     </div>
-    <p style="margin-top:0.75rem; font-size:0.8rem; color:var(--muted);">
-      📷 Replace the colored placeholders above with real camp photos by adding <code>&lt;img&gt;</code> tags inside each <code>.gallery-placeholder</code> div.
-    </p>
   </section>
 
   <!-- ── VIDEO ── -->
@@ -774,6 +789,7 @@
 const activities = [
   {
     id: 1,
+    group: "lake",
     name: "Swimming in Fallen Leaf Lake",
     emoji: "🏊",
     bg: "#3A8AAA",
@@ -787,6 +803,7 @@ const activities = [
   },
   {
     id: 2,
+    group: "lake",
     name: "Kayaking & Canoeing",
     emoji: "🛶",
     bg: "#5A9A6A",
@@ -800,6 +817,7 @@ const activities = [
   },
   {
     id: 3,
+    group: "hike",
     name: "Hiking to Angora Lakes",
     photo: "https://upload.wikimedia.org/wikipedia/commons/b/ba/Angora_Lake_-_California_Northern_Sierra_Nevada_Mountains.jpg",
     photoCredit: "Bob Gries / Public Domain",
@@ -818,6 +836,7 @@ const activities = [
   },
   {
     id: 4,
+    group: "other",
     name: "Stargazing Night Hike",
     emoji: "🌟",
     bg: "#1A1A4A",
@@ -831,6 +850,7 @@ const activities = [
   },
   {
     id: 5,
+    group: "other",
     name: "Evening Bonfire",
     emoji: "🔥",
     bg: "#8C3A1A",
@@ -845,6 +865,7 @@ const activities = [
   },
   {
     id: 6,
+    group: "lake",
     name: "Sailing on the Lake",
     emoji: "⛵",
     bg: "#2A6A9A",
@@ -858,6 +879,7 @@ const activities = [
   },
   {
     id: 7,
+    group: "other",
     name: "Wildflower Meadow Walk",
     emoji: "🌸",
     bg: "#7A9A4A",
@@ -871,6 +893,7 @@ const activities = [
   },
   {
     id: 8,
+    group: "lake",
     name: "Fishing in Fallen Leaf Lake",
     emoji: "🎣",
     bg: "#3A6A7A",
@@ -884,6 +907,7 @@ const activities = [
   },
   {
     id: 9,
+    group: "hike",
     name: "Summit Hike: Mt. Tallac",
     emoji: "🏔️",
     bg: "#5A3A1A",
@@ -902,6 +926,7 @@ const activities = [
   },
   {
     id: 10,
+    group: "other",
     name: "Morning Yoga",
     emoji: "🧘",
     bg: "#4A7A6A",
@@ -916,6 +941,7 @@ const activities = [
   },
   {
     id: 12,
+    group: "other",
     name: "Night Owl Astronomy Talk",
     emoji: "🔭",
     bg: "#0A0A2A",
@@ -929,6 +955,7 @@ const activities = [
   },
   {
     id: 13,
+    group: "hike",
     name: "Fallen Leaf Lake Loop",
     emoji: "🔄",
     bg: "#2A7A8A",
@@ -947,6 +974,7 @@ const activities = [
   },
   {
     id: 14,
+    group: "hike",
     name: "Gilmore Lake via Glen Alpine",
     emoji: "🏞️",
     bg: "#3A6A5A",
@@ -965,6 +993,7 @@ const activities = [
   },
   {
     id: 15,
+    group: "hike",
     name: "Susie Lake via Glen Alpine",
     emoji: "🌊",
     bg: "#4A5A8A",
@@ -988,52 +1017,74 @@ const TAG_CLASS = {
   family: "tag-family", adventure: "tag-adventure", social: "tag-social", wellness: "tag-wellness"
 };
 
+const GROUPS = [
+  { key: 'lake',  icon: '⛵', label: 'On the Lake' },
+  { key: 'hike',  icon: '🥾', label: 'Hikes' },
+  { key: 'other', icon: '🌲', label: 'Other Activities' },
+];
+
 // ── RENDER CARDS ──────────────────────────────────────────────────────────
-const grid = document.getElementById('activity-grid');
+const gridEl = document.getElementById('activity-grid');
 const countEl = document.getElementById('results-count');
 
+function makeCard(a) {
+  const tagsHtml = a.tagLabels.map(([key, label]) =>
+    `<span class="tag ${TAG_CLASS[key] || ''}">${label}</span>`
+  ).join('');
+  const alltrailsBadge = a.trailUrl
+    ? `<div class="card-alltrails"><svg width="10" height="10" viewBox="0 0 24 24" fill="#4CAF50"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg> AllTrails · ${a.distance} · ${a.elevGain} gain</div>`
+    : '';
+  const photoHtml = a.photo
+    ? `<img src="${a.photo}" alt="${a.name}" loading="lazy" /><span class="photo-credit">${a.photoCredit}</span>`
+    : `<span class="emoji-bg">${a.emoji}</span>`;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', `${a.name} — click for details`);
+  card.innerHTML = `
+    <div class="card-img" style="background:${a.bg}">${photoHtml}</div>
+    <div class="card-body">
+      <div class="card-tags">${tagsHtml}</div>
+      <h3>${a.name}</h3>
+      <p>${a.desc.slice(0, 120)}…</p>
+      ${alltrailsBadge}
+      <div class="card-meta">
+        <span>⏱ ${a.duration}</span>
+        <span>💪 ${a.difficulty}</span>
+        <span>📅 ${a.season}</span>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => openModal(a));
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(a); } });
+  return card;
+}
+
 function renderCards(list) {
-  grid.innerHTML = '';
+  gridEl.innerHTML = '';
   if (list.length === 0) {
-    grid.innerHTML = '<div class="no-results"><div class="big">🏕️</div><p>No activities match your search.<br>Try a different keyword or filter.</p></div>';
+    gridEl.innerHTML = '<div class="no-results"><div class="big">🏕️</div><p>No activities match your search.<br>Try a different keyword or filter.</p></div>';
     countEl.textContent = '';
     return;
   }
   countEl.textContent = `Showing ${list.length} of ${activities.length} activities`;
-  list.forEach(a => {
-    const tagsHtml = a.tagLabels.map(([key, label]) =>
-      `<span class="tag ${TAG_CLASS[key] || ''}">${label}</span>`
-    ).join('');
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `${a.name} — click for details`);
-    const alltrailsBadge = a.trailUrl
-      ? `<div class="card-alltrails"><svg width="10" height="10" viewBox="0 0 24 24" fill="#4CAF50"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg> AllTrails · ${a.distance} · ${a.elevGain} gain</div>`
-      : '';
-    const photoHtml = a.photo
-      ? `<img src="${a.photo}" alt="${a.name}" loading="lazy" /><span class="photo-credit">${a.photoCredit}</span>`
-      : `<span class="emoji-bg">${a.emoji}</span>`;
-    card.innerHTML = `
-      <div class="card-img" style="background:${a.bg}">
-        ${photoHtml}
+  const grouped = GROUPS.map(g => ({ ...g, items: list.filter(a => a.group === g.key) }))
+                        .filter(g => g.items.length > 0);
+  grouped.forEach(g => {
+    const section = document.createElement('div');
+    section.className = 'activity-group';
+    section.innerHTML = `
+      <div class="group-header">
+        <span class="group-icon">${g.icon}</span>
+        <h3>${g.label}</h3>
+        <span class="group-count">${g.items.length} ${g.items.length === 1 ? 'activity' : 'activities'}</span>
       </div>
-      <div class="card-body">
-        <div class="card-tags">${tagsHtml}</div>
-        <h3>${a.name}</h3>
-        <p>${a.desc.slice(0, 120)}…</p>
-        ${alltrailsBadge}
-        <div class="card-meta">
-          <span>⏱ ${a.duration}</span>
-          <span>💪 ${a.difficulty}</span>
-          <span>📅 ${a.season}</span>
-        </div>
-      </div>
+      <div class="grid"></div>
     `;
-    card.addEventListener('click', () => openModal(a));
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(a); } });
-    grid.appendChild(card);
+    const cardGrid = section.querySelector('.grid');
+    g.items.forEach(a => cardGrid.appendChild(makeCard(a)));
+    gridEl.appendChild(section);
   });
 }
 
@@ -1044,8 +1095,8 @@ let searchQuery = '';
 function applyFilters() {
   const q = searchQuery.toLowerCase();
   return activities.filter(a => {
-    const matchFilter = activeFilter === 'all' || a.tags.includes(activeFilter);
-    const matchSearch = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.tags.some(t => t.includes(q));
+    const matchFilter = activeFilter === 'all' || a.group === activeFilter;
+    const matchSearch = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
     return matchFilter && matchSearch;
   });
 }
