@@ -202,6 +202,15 @@
       z-index: 1;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
     }
+    .card-img .photo-credit {
+      position: absolute;
+      bottom: 0.3rem;
+      right: 0.4rem;
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.7);
+      z-index: 2;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
 
     .card-body { padding: 1rem 1.1rem 1.1rem; flex: 1; display: flex; flex-direction: column; }
     .card-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
@@ -792,6 +801,8 @@ const activities = [
   {
     id: 3,
     name: "Hiking to Angora Lakes",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/b/ba/Angora_Lake_-_California_Northern_Sierra_Nevada_Mountains.jpg",
+    photoCredit: "Bob Gries / Public Domain",
     emoji: "⛰️",
     bg: "#7A5A2A",
     tags: ["land", "adventure", "family"],
@@ -876,6 +887,8 @@ const activities = [
     name: "Summit Hike: Mt. Tallac",
     emoji: "🏔️",
     bg: "#5A3A1A",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/6/66/Mount_Tallac_from_Mount_Tallac_Trail.jpg",
+    photoCredit: "Pimlico27 / CC BY-SA 4.0",
     tags: ["land", "adventure"],
     tagLabels: [["land","Land"], ["adventure","Adventure"]],
     desc: "The crown jewel of local hikes, Mt. Tallac (9,735 ft) offers a sweeping panorama of Lake Tahoe, Fallen Leaf Lake, and the entire Desolation Wilderness. The distinctive cross of snow on its face is visible all the way from South Lake Tahoe.",
@@ -919,6 +932,8 @@ const activities = [
     name: "Fallen Leaf Lake Loop",
     emoji: "🔄",
     bg: "#2A7A8A",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/9/98/Fallen_Leaf_Lake%2C_United_States_%28Unsplash%29.jpg",
+    photoCredit: "Levi Bare / CC0",
     tags: ["land", "family"],
     tagLabels: [["land","Land"], ["family","Family"]],
     desc: "A gentle circumnavigation of Fallen Leaf Lake — perfect for those who want stunning scenery without punishing elevation gain. The trail winds through pine forest, crosses meadows, and delivers constant lake views the whole way around.",
@@ -935,6 +950,8 @@ const activities = [
     name: "Gilmore Lake via Glen Alpine",
     emoji: "🏞️",
     bg: "#3A6A5A",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/7/77/Gilmore_Lake_and_Northern_Sierra_Nevada_from_Mount_Tallac_Trail.jpg",
+    photoCredit: "Pimlico27 / CC BY-SA 4.0",
     tags: ["land", "adventure"],
     tagLabels: [["land","Land"], ["adventure","Adventure"]],
     desc: "Setting out from the Glen Alpine Trailhead at the south end of Fallen Leaf Lake, this trail climbs through old-growth forest past cascading waterfalls and into the Desolation Wilderness, arriving at the pristine Gilmore Lake nestled below Mt. Tallac.",
@@ -951,6 +968,8 @@ const activities = [
     name: "Susie Lake via Glen Alpine",
     emoji: "🌊",
     bg: "#4A5A8A",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/Susie_Lake_Pano.jpg",
+    photoCredit: "Mahmoud Hashemi / CC BY-SA 2.0",
     tags: ["land", "adventure"],
     tagLabels: [["land","Land"], ["adventure","Adventure"]],
     desc: "Another gem from the Glen Alpine Trailhead, Susie Lake sits in a beautiful granite basin deep in the Desolation Wilderness. The trail passes peaceful Grass Lake and delivers sweeping ridge views before descending to the crystal-clear turquoise lake.",
@@ -993,9 +1012,12 @@ function renderCards(list) {
     const alltrailsBadge = a.trailUrl
       ? `<div class="card-alltrails"><svg width="10" height="10" viewBox="0 0 24 24" fill="#4CAF50"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg> AllTrails · ${a.distance} · ${a.elevGain} gain</div>`
       : '';
+    const photoHtml = a.photo
+      ? `<img src="${a.photo}" alt="${a.name}" loading="lazy" /><span class="photo-credit">${a.photoCredit}</span>`
+      : `<span class="emoji-bg">${a.emoji}</span>`;
     card.innerHTML = `
       <div class="card-img" style="background:${a.bg}">
-        <span class="emoji-bg">${a.emoji}</span>
+        ${photoHtml}
       </div>
       <div class="card-body">
         <div class="card-tags">${tagsHtml}</div>
@@ -1052,6 +1074,11 @@ function openModal(a) {
     `<span class="tag ${TAG_CLASS[key] || ''}">${label}</span>`
   ).join('');
   modalTitle.textContent = `${a.emoji}  ${a.name}`;
+  const modalPhoto = a.photo
+    ? `<div style="margin:-1rem -1.5rem 1rem;height:200px;overflow:hidden;position:relative;">
+        <img src="${a.photo}" alt="${a.name}" style="width:100%;height:100%;object-fit:cover;" />
+        <span style="position:absolute;bottom:0.3rem;right:0.5rem;font-size:0.62rem;color:rgba(255,255,255,0.75);text-shadow:0 1px 2px rgba(0,0,0,0.8);">${a.photoCredit}</span>
+       </div>` : '';
   const schedLink = (a.schedDay !== undefined) ? `
       <a class="alltrails-btn" href="#schedule-section" style="background:var(--cardinal);" onclick="jumpToScheduleDay(${a.schedDay})">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6" stroke="white" stroke-width="2"/><line x1="8" y1="2" x2="8" y2="6" stroke="white" stroke-width="2"/><line x1="3" y1="10" x2="21" y2="10" stroke="white" stroke-width="2"/></svg>
@@ -1066,6 +1093,7 @@ function openModal(a) {
         View on AllTrails
       </a>` : '';
   modalBody.innerHTML = `
+    ${modalPhoto}
     <div class="modal-tags">${tagsHtml}</div>
     <p>${a.desc}</p>
     <p style="margin-top:0.65rem;">${a.details}</p>
