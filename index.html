@@ -22,7 +22,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Georgia', serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       background: var(--sand);
       color: var(--text);
       line-height: 1.6;
@@ -56,10 +56,14 @@
       margin-bottom: 1rem;
     }
     .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: normal;
-      letter-spacing: -0.01em;
+      font-size: clamp(1.4rem, 4.5vw, 3rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
       margin-bottom: 0.75rem;
+      white-space: nowrap;
+    }
+    @media (max-width: 480px) {
+      .hero h1 { white-space: normal; font-size: clamp(1.4rem, 6vw, 2rem); }
     }
     .hero h1 span { color: var(--gold); }
     .hero p {
@@ -548,7 +552,6 @@
       font-size: 0.82rem;
       font-weight: bold;
       text-decoration: none;
-      font-family: sans-serif;
       transition: background 0.15s;
     }
     .alltrails-btn:hover { background: #388E3C; }
@@ -564,9 +567,104 @@
       margin-top: 0.5rem;
     }
 
+    /* ── COUNTDOWN ── */
+    .countdown-bar {
+      background: #1A0A0A;
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+    .countdown-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.6;
+      white-space: nowrap;
+    }
+    .countdown-event {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .countdown-event-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 340px;
+    }
+    .countdown-event-loc {
+      font-size: 0.75rem;
+      opacity: 0.55;
+      margin-top: 0.1rem;
+    }
+    .countdown-clock {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+    }
+    .clock-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .clock-num {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      min-width: 2.6ch;
+      text-align: center;
+    }
+    .clock-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.5;
+      margin-top: 0.15rem;
+    }
+    .clock-sep {
+      font-size: 1.8rem;
+      font-weight: 300;
+      opacity: 0.35;
+      padding-bottom: 0.15rem;
+    }
+    .countdown-now {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--cardinal);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .pulse { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .countdown-sched-link {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .countdown-sched-link:hover { color: var(--gold); }
+
     @media (max-width: 520px) {
       .hero { padding: 2.5rem 1rem 3rem; }
       .hero-stats { gap: 1.5rem; }
+      .countdown-clock { gap: 0.4rem; }
+      .clock-num { font-size: 1.5rem; }
     }
   </style>
 </head>
@@ -586,6 +684,25 @@
     </div>
   </div>
 </header>
+
+<!-- ── COUNTDOWN ── -->
+<div class="countdown-bar" id="countdown-bar">
+  <div class="countdown-event">
+    <div class="countdown-label" id="cd-label">Next up</div>
+    <div class="countdown-event-name" id="cd-name">Loading…</div>
+    <div class="countdown-event-loc" id="cd-loc"></div>
+  </div>
+  <div class="countdown-clock" id="cd-clock">
+    <div class="clock-unit"><span class="clock-num" id="cd-days">--</span><span class="clock-label">days</span></div>
+    <span class="clock-sep">:</span>
+    <div class="clock-unit"><span class="clock-num" id="cd-hours">--</span><span class="clock-label">hrs</span></div>
+    <span class="clock-sep">:</span>
+    <div class="clock-unit"><span class="clock-num" id="cd-mins">--</span><span class="clock-label">min</span></div>
+    <span class="clock-sep">:</span>
+    <div class="clock-unit"><span class="clock-num" id="cd-secs">--</span><span class="clock-label">sec</span></div>
+  </div>
+  <a class="countdown-sched-link" href="#schedule-section" id="cd-link">View schedule ↓</a>
+</div>
 
 <!-- ── SEARCH ── -->
 <div class="search-bar">
@@ -1196,6 +1313,124 @@ function loadVideo() {
     sf.appendChild(s);
   }
 })();
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────
+// All times are Pacific Daylight Time (UTC-7), May 2026
+const scheduleEvents = [
+  { dt:'2026-05-17T15:00-07:00', name:'Check-in',                              loc:'Stanford Room',    day:0 },
+  { dt:'2026-05-17T17:00-07:00', name:'Social Hour',                           loc:'Old Lodge Deck',   day:0 },
+  { dt:'2026-05-17T18:00-07:00', name:'Dinner',                                loc:'Dining Room',      day:0 },
+  { dt:'2026-05-17T19:30-07:00', name:'AI through Dance — Lisa Einstein',       loc:'',                 day:0 },
+  { dt:'2026-05-17T20:00-07:00', name:'Introduction & Project',                loc:'Cathedral Room',   day:0 },
+  { dt:'2026-05-17T20:15-07:00', name:'Ice Breaker with Peter Norvig',         loc:'Cathedral Room',   day:0 },
+  { dt:'2026-05-18T07:30-07:00', name:'Yoga',                                  loc:'',                 day:1 },
+  { dt:'2026-05-18T08:00-07:00', name:'Breakfast',                             loc:'Dining Room',      day:1 },
+  { dt:'2026-05-18T09:00-07:00', name:'Intro to Human-Centered AI — James Landay', loc:'Cathedral Room', day:1 },
+  { dt:'2026-05-18T10:30-07:00', name:'AI Ethics — Angele Christin',           loc:'Cathedral Room',   day:1 },
+  { dt:'2026-05-18T11:45-07:00', name:'Lunch',                                 loc:'Dining Room',      day:1 },
+  { dt:'2026-05-18T13:00-07:00', name:'Responsible AI & Governance Panel',     loc:'',                 day:1 },
+  { dt:'2026-05-18T14:30-07:00', name:'Working Session',                       loc:'',                 day:1 },
+  { dt:'2026-05-18T15:15-07:00', name:'What Do We Really Want From AI? — Ge Wang', loc:'Cathedral Room', day:1 },
+  { dt:'2026-05-18T16:10-07:00', name:'Tech Inflections — Chris Manning',      loc:'',                 day:1 },
+  { dt:'2026-05-18T17:10-07:00', name:'Speaker Office Hours',                  loc:'',                 day:1 },
+  { dt:'2026-05-18T18:30-07:00', name:'Dinner',                                loc:'Dining Room',      day:1 },
+  { dt:'2026-05-18T19:30-07:00', name:'Bonfire — Mountain Talks & Jam Session',loc:'',                 day:1 },
+  { dt:'2026-05-19T07:30-07:00', name:'Guided Hike, Yoga & Free Time',         loc:'',                 day:2 },
+  { dt:'2026-05-19T08:00-07:00', name:'Breakfast',                             loc:'Dining Room',      day:2 },
+  { dt:'2026-05-19T10:00-07:00', name:'Panel: AI Innovation',                  loc:'',                 day:2 },
+  { dt:'2026-05-19T11:15-07:00', name:'Vibecoding — Chris Piech',              loc:'',                 day:2 },
+  { dt:'2026-05-19T12:00-07:00', name:'Lunch',                                 loc:'Dining Room',      day:2 },
+  { dt:'2026-05-19T13:00-07:00', name:'Speaker Office Hours',                  loc:'Cathedral Room',   day:2 },
+  { dt:'2026-05-19T14:15-07:00', name:'Advanced AI for Leaders Q&A',           loc:'Cathedral Room',   day:2 },
+  { dt:'2026-05-19T15:45-07:00', name:'Group Work Session',                    loc:'',                 day:2 },
+  { dt:'2026-05-19T16:45-07:00', name:'Foundation Models in Biomedicine — Russ Altman', loc:'Cathedral Room', day:2 },
+  { dt:'2026-05-19T18:00-07:00', name:'Dinner',                                loc:'Dining Room',      day:2 },
+  { dt:'2026-05-19T19:15-07:00', name:'Bonfire or Boat Ride',                  loc:'',                 day:2 },
+  { dt:'2026-05-20T07:30-07:00', name:'Breakfast',                             loc:'Dining Room',      day:3 },
+  { dt:'2026-05-20T08:30-07:00', name:'Final Presentations',                   loc:'Cathedral Room',   day:3 },
+  { dt:'2026-05-20T10:30-07:00', name:'Program Closing',                       loc:'',                 day:3 },
+  { dt:'2026-05-20T11:00-07:00', name:'Check Out',                             loc:'Office',           day:3 },
+  { dt:'2026-05-20T12:00-07:00', name:'Lunch',                                 loc:'Dining Room',      day:3 },
+  { dt:'2026-05-20T13:00-07:00', name:'Depart',                                loc:'',                 day:3 },
+].map(e => ({ ...e, ts: new Date(e.dt).getTime() }));
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function tickCountdown() {
+  const now = Date.now();
+  const cdLabel = document.getElementById('cd-label');
+  const cdName  = document.getElementById('cd-name');
+  const cdLoc   = document.getElementById('cd-loc');
+  const cdClock = document.getElementById('cd-clock');
+  const cdLink  = document.getElementById('cd-link');
+
+  // Find the current or next event
+  // "current" = started but next one hasn't started yet
+  let current = null, next = null;
+  for (let i = 0; i < scheduleEvents.length; i++) {
+    const e = scheduleEvents[i];
+    const eNext = scheduleEvents[i + 1];
+    if (e.ts <= now && (!eNext || eNext.ts > now)) { current = e; next = eNext || null; break; }
+    if (e.ts > now) { next = e; break; }
+  }
+
+  if (!next && !current) {
+    // Programme over
+    cdLabel.textContent = 'Programme complete';
+    cdName.textContent = 'Thanks for a great camp! See you next year.';
+    cdLoc.textContent = '';
+    cdClock.style.display = 'none';
+    cdLink.style.display = 'none';
+    return;
+  }
+
+  if (current && !next) {
+    // Last session in progress
+    cdLabel.innerHTML = '<span class="countdown-now"><span class="pulse">●</span>&nbsp;Now</span>';
+    cdName.textContent = current.name;
+    cdLoc.textContent = current.loc;
+    cdClock.style.display = 'none';
+    cdLink.onclick = e => { e.preventDefault(); jumpToScheduleDay(current.day); };
+    return;
+  }
+
+  if (current) {
+    // A session is in progress, showing what's next
+    cdLabel.innerHTML = '<span class="countdown-now"><span class="pulse">●</span>&nbsp;Now: ' + current.name.split('—')[0].trim() + '</span>';
+    cdName.textContent = 'Up next: ' + next.name;
+    cdLoc.textContent = next.loc;
+    cdLink.onclick = e => { e.preventDefault(); jumpToScheduleDay(next.day); };
+  } else {
+    // Counting down to next event
+    cdLabel.textContent = 'Next up';
+    cdName.textContent = next.name;
+    cdLoc.textContent = next.loc;
+    cdLink.onclick = e => { e.preventDefault(); jumpToScheduleDay(next.day); };
+  }
+
+  // Countdown clock to next
+  const target = next ? next.ts : (current ? current.ts : null);
+  if (!target) return;
+  const diff = Math.max(0, target - now);
+  const totalSec = Math.floor(diff / 1000);
+  const days  = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins  = Math.floor((totalSec % 3600) / 60);
+  const secs  = totalSec % 60;
+
+  cdClock.style.display = 'flex';
+  document.getElementById('cd-days').textContent  = pad(days);
+  document.getElementById('cd-hours').textContent = pad(hours);
+  document.getElementById('cd-mins').textContent  = pad(mins);
+  document.getElementById('cd-secs').textContent  = pad(secs);
+
+  // Hide days unit when < 1 day away
+  cdClock.querySelector('.clock-unit:first-child').style.display = days > 0 ? '' : 'none';
+  cdClock.querySelectorAll('.clock-sep')[0].style.display = days > 0 ? '' : 'none';
+}
+
+tickCountdown();
+setInterval(tickCountdown, 1000);
 
 // ── SCHEDULE TABS ─────────────────────────────────────────────────────────
 function jumpToScheduleDay(dayIndex) {
